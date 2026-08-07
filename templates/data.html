@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Data Explorer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Data Explorer</h1>
+    <p class="page-subtitle">Cleaned monday.com board data and quality report</p>
+  </div>
+</div>
+
+<!-- Quality report -->
+<div class="glass-card">
+  <h2 class="section-title">📊 Data Quality Report</h2>
+  <div class="quality-grid">
+    {% for board, qr in quality.items() if board not in ('source_boards',) and qr is mapping %}
+    <div class="quality-card">
+      <div class="quality-title">{{ board | replace('_', ' ') | title }}</div>
+      <div class="quality-stat">
+        <span class="qs-label">Input rows</span>
+        <span class="qs-val">{{ qr.get('input_rows', '—') }}</span>
+      </div>
+      <div class="quality-stat">
+        <span class="qs-label">Output rows</span>
+        <span class="qs-val">{{ qr.get('output_rows', '—') }}</span>
+      </div>
+      <div class="quality-stat">
+        <span class="qs-label">Duplicates removed</span>
+        <span class="qs-val">{{ qr.get('duplicate_rows_removed', 0) }}</span>
+      </div>
+      {% if qr.get('missing_columns') %}
+      <div class="quality-stat">
+        <span class="qs-label">Missing columns</span>
+        <span class="qs-val text-warn">{{ qr.get('missing_columns') | join(', ') }}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Tabs for deals and work orders -->
+<div class="glass-card">
+  <div class="tab-header">
+    <button class="tab-btn active" id="tab-deals" onclick="switchTab('deals')">
+      📂 Deals <span class="tab-count">{{ deals_count }}</span>
+    </button>
+    <button class="tab-btn" id="tab-wo" onclick="switchTab('wo')">
+      📋 Work Orders <span class="tab-count">{{ wo_count }}</span>
+    </button>
+  </div>
+
+  <!-- Deals table -->
+  <div id="panel-deals" class="tab-panel">
+    {% if deals_rows %}
+    <div class="table-wrapper">
+      <table class="data-table data-table-sm">
+        <thead>
+          <tr>
+            {% for col in deals_cols %}
+            <th>{{ col | replace('_', ' ') | title }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in deals_rows %}
+          <tr>
+            {% for col in deals_cols %}
+            <td>{{ row.get(col, '') if row.get(col) is not none else '—' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No deal records available.</p>
+    {% endif %}
+  </div>
+
+  <!-- Work Orders table -->
+  <div id="panel-wo" class="tab-panel hidden">
+    {% if wo_rows %}
+    <div class="table-wrapper">
+      <table class="data-table data-table-sm">
+        <thead>
+          <tr>
+            {% for col in wo_cols %}
+            <th>{{ col | replace('_', ' ') | title }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in wo_rows %}
+          <tr>
+            {% for col in wo_cols %}
+            <td>{{ row.get(col, '') if row.get(col) is not none else '—' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-msg">No work order records available.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Configuration{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">⚙️ monday.com Configuration</h1>
+    <p class="page-subtitle">Set your board IDs in <code>.env</code> to enable data loading</p>
+  </div>
+</div>
+
+<div class="glass-card alert-warn">
+  <h2 class="section-title">Board IDs Required</h2>
+  <p>The following environment variables must be set in your <code>.env</code> file:</p>
+  <pre class="code-block">MONDAY_API_TOKEN={{ '&lt;your_token&gt;' if not settings.has_monday_token else '✓ configured' }}
+DEALS_BOARD_ID={{ '&lt;paste id from table below&gt;' if not settings.deals_board_id else settings.deals_board_id }}
+WORKORDER_BOARD_ID={{ '&lt;paste id from table below&gt;' if not settings.workorder_board_id else settings.workorder_board_id }}</pre>
+  <p style="margin-top:1rem">After editing <code>.env</code>, click <a href="{{ url_for('refresh') }}" class="btn-inline">Refresh →</a></p>
+</div>
+
+{% if discovery_error %}
+<div class="glass-card alert-error">
+  <strong>Board discovery failed:</strong> {{ discovery_error }}
+</div>
+{% endif %}
+
+{% if boards %}
+<div class="glass-card">
+  <h2 class="section-title">Available monday.com Boards</h2>
+  <p class="section-sub">Copy the <strong>Board ID</strong> into your <code>.env</code> file.</p>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Board ID</th>
+          <th>Board Name</th>
+          <th>State</th>
+          <th>Kind</th>
+          <th>Columns</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for board in boards %}
+        <tr>
+          <td><code class="board-id" onclick="copyText('{{ board.get('board_id', '') }}')">{{ board.get('board_id', '—') }}</code></td>
+          <td class="text-bold">{{ board.get('board_name', '—') }}</td>
+          <td>{{ board.get('state', '—') }}</td>
+          <td>{{ board.get('board_kind', '—') }}</td>
+          <td class="text-muted text-sm">{{ board.get('column_titles', '')[:80] }}{% if board.get('column_titles', '') | length > 80 %}…{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="glass-card">
+  <h2 class="section-title">Board Discovery GraphQL Query</h2>
+  <p class="section-sub">Run this in the <a href="https://monday.com/developers/v2" target="_blank" class="link-external">monday.com API playground</a> to list all your boards.</p>
+  <pre class="code-block">{{ discovery_query }}</pre>
+</div>
+{% endblock %}

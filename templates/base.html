@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Skylark Drones Business Intelligence Agent — founder-level analytics powered by monday.com" />
+  <title>{% block title %}Skylark BI{% endblock %} | Skylark Drones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🚁</div>
+      <div class="logo-text">
+        <span class="logo-name">Skylark</span>
+        <span class="logo-sub">BI Agent</span>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li><a href="{{ url_for('index') }}"       class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Dashboard
+      </a></li>
+      <li><a href="{{ url_for('ask_page') }}"    class="nav-link {% if request.endpoint == 'ask_page' %}active{% endif %}">
+        <span class="nav-icon">🤖</span> Ask AI
+      </a></li>
+      <li><a href="{{ url_for('revenue_page') }}" class="nav-link {% if request.endpoint == 'revenue_page' %}active{% endif %}">
+        <span class="nav-icon">💰</span> Revenue
+      </a></li>
+      <li><a href="{{ url_for('pipeline_page') }}" class="nav-link {% if request.endpoint == 'pipeline_page' %}active{% endif %}">
+        <span class="nav-icon">🔄</span> Pipeline
+      </a></li>
+      <li><a href="{{ url_for('projects_page') }}" class="nav-link {% if request.endpoint == 'projects_page' %}active{% endif %}">
+        <span class="nav-icon">📋</span> Projects
+      </a></li>
+      <li><a href="{{ url_for('sectors_page') }}" class="nav-link {% if request.endpoint == 'sectors_page' %}active{% endif %}">
+        <span class="nav-icon">🏭</span> Sectors
+      </a></li>
+      <li><a href="{{ url_for('customers_page') }}" class="nav-link {% if request.endpoint == 'customers_page' %}active{% endif %}">
+        <span class="nav-icon">👥</span> Customers
+      </a></li>
+      <li><a href="{{ url_for('data_page') }}"   class="nav-link {% if request.endpoint == 'data_page' %}active{% endif %}">
+        <span class="nav-icon">🗄️</span> Data Explorer
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('refresh') }}" class="btn-refresh" title="Refresh data from monday.com">
+        ↺ Refresh Data
+      </a>
+      <div class="sidebar-source">Source: monday.com</div>
+    </div>
+  </nav>
+
+  <!-- ── Main content ────────────────────────────────────── -->
+  <main class="main-content">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Ask AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Ask AI</h1>
+    <p class="page-subtitle">Ask any founder-level business question about your data</p>
+  </div>
+  <div class="header-badge">
+    <span class="badge-ai">🤖 Groq · llama3</span>
+  </div>
+</div>
+
+<!-- ── Chat input ─────────────────────────────────────────── -->
+<div class="glass-card">
+  <div class="ask-input-row" id="askForm">
+    <input
+      type="text"
+      id="askInput"
+      class="ask-input"
+      placeholder="e.g. How healthy is our pipeline? Which sectors perform best?"
+      value="{{ question | e }}"
+      autocomplete="off"
+    />
+    <button id="askBtn" class="btn-primary" onclick="submitQuestion()">
+      <span id="askBtnText">Ask</span>
+      <span id="askBtnSpinner" class="spinner" style="display:none">⟳</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── Answer ─────────────────────────────────────────────── -->
+<div id="answerSection" class="{% if not answer_data %}hidden{% endif %}">
+  <div class="glass-card answer-card" id="answerCard" style="{% if not answer_data or answer_data.get('error') %}display:none{% endif %}">
+    <div class="answer-header">
+      <div class="answer-meta">
+        <span class="route-badge" id="answerRoute">{{ answer_data.get('route', 'general') if answer_data else '' }}</span>
+        <span id="answerLlmBadge">
+          {% if answer_data and answer_data.get('used_llm') %}
+          <span class="llm-badge">🤖 AI Generated</span>
+          {% elif answer_data %}
+          <span class="rule-badge">⚡ Rule-based</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="header-tag">Live Intelligence</div>
+    </div>
+
+    <!-- Dynamic KPI Pills Container -->
+    <div class="kpi-mini-grid" id="answerKpis" style="display:none"></div>
+
+    <!-- AI Markdown Answer Text -->
+    <div class="answer-text" id="answerText">{{ answer_data.get('answer', '') if answer_data else '' }}</div>
+
+    <!-- Dynamic Plotly Chart Container -->
+    <div id="answerChartWrapper" style="display:none; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+      <h3 class="chart-box-title" id="answerChartTitle">📊 Visual Evidence Analytics</h3>
+      <div id="answerChart" style="min-height: 280px;"></div>
+    </div>
+
+    <!-- Source Analytics JSON Accordion -->
+    <details class="evidence-details" id="answerDetails" style="{% if not answer_data or not answer_data.get('data') %}display:none{% endif %}">
+      <summary>View source analytics JSON</summary>
+      <pre class="json-pre" id="answerJson">{{ (answer_data.get('data', {}) if answer_data else {}) | tojson(indent=2) }}</pre>
+    </details>
+  </div>
+</div>
+
+<!-- ── Example questions ─────────────────────────────────── -->
+<div class="glass-card">
+  <h2 class="section-title">💡 Example Questions</h2>
+  <div class="examples-grid">
+    {% for ex in examples %}
+    <button class="example-btn" onclick="setQuestion(this.textContent.trim())">
+      {{ ex }}
+    </button>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Customer Intelligence</h1>
+    <p class="page-subtitle">Top work-order customers and deal clients</p>
+  </div>
+</div>
+
+<div class="chart-grid">
+  {% if charts.top_customers_bar %}
+  <div class="glass-card">
+    <div id="chart-top-cust" class="chart-container" data-fig='{{ charts.top_customers_bar }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.top_clients_bar %}
+  <div class="glass-card">
+    <div id="chart-top-cli" class="chart-container" data-fig='{{ charts.top_clients_bar }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+{% if wo_customers %}
+<div class="glass-card">
+  <h2 class="section-title">Top Work-Order Customers</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Work Orders</th>
+          <th>Contracted</th>
+          <th>Billed</th>
+          <th>Collected</th>
+          <th>Collection Rate</th>
+          <th>Receivable</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in wo_customers %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="text-bold">{{ row.get('customer_code', '—') }}</td>
+          <td>{{ row.get('work_orders', 0) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('contracted_value', 0)) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('billed_value', 0)) }}</td>
+          <td class="text-money text-green">{{ fmt_money(row.get('collected_value', 0)) }}</td>
+          <td>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" style="width:{{ [row.get('collection_rate', 0) * 100, 100] | min | int }}%"></div>
+              <span>{{ fmt_pct(row.get('collection_rate', 0)) }}</span>
+            </div>
+          </td>
+          <td class="text-money text-warn">{{ fmt_money(row.get('receivable_value', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if deal_clients %}
+<div class="glass-card">
+  <h2 class="section-title">Top Deal Clients (Pipeline)</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Deals</th>
+          <th>Open Deals</th>
+          <th>Won Deals</th>
+          <th>Pipeline Value</th>
+          <th>Weighted Pipeline</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in deal_clients %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="text-bold">{{ row.get('client_code', '—') }}</td>
+          <td>{{ row.get('deals', 0) }}</td>
+          <td>{{ row.get('open_deals', 0) }}</td>
+          <td class="text-green">{{ row.get('won_deals', 0) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('pipeline_value', 0)) }}</td>
+          <td class="text-money text-blue">{{ fmt_money(row.get('weighted_pipeline', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

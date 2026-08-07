@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Business Intelligence Dashboard</h1>
+    <p class="page-subtitle">Skylark Drones · Founder-level snapshot · Live from monday.com</p>
+  </div>
+  <div class="header-badge">
+    <span class="live-dot"></span> Live Data
+  </div>
+</div>
+
+<!-- ── KPI Cards ─────────────────────────────────────────── -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <span class="kpi-icon">🔄</span>
+    <div class="kpi-label">Open Pipeline</div>
+    <div class="kpi-value">{{ fmt_money(pipeline.get('open_pipeline_value', 0)) }}</div>
+    <div class="kpi-sub">{{ pipeline.get('open_deals', 0) }} open deals</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <span class="kpi-icon">💰</span>
+    <div class="kpi-label">Collected Revenue</div>
+    <div class="kpi-value">{{ fmt_money(revenue.get('collected_value', 0)) }}</div>
+    <div class="kpi-sub">of {{ fmt_money(revenue.get('billed_value', 0)) }} billed</div>
+  </div>
+  <div class="kpi-card kpi-indigo">
+    <span class="kpi-icon">📈</span>
+    <div class="kpi-label">Collection Rate</div>
+    <div class="kpi-value">{{ fmt_pct(revenue.get('collection_rate', 0)) }}</div>
+    <div class="kpi-sub">Receivables: {{ fmt_money(revenue.get('receivable_value', 0)) }}</div>
+  </div>
+  <div class="kpi-card kpi-teal">
+    <span class="kpi-icon">✅</span>
+    <div class="kpi-label">Project Completion</div>
+    <div class="kpi-value">{{ fmt_pct(projects.get('completion_rate', 0)) }}</div>
+    <div class="kpi-sub">{{ projects.get('completed_work_orders', 0) }} / {{ projects.get('total_work_orders', 0) }} orders</div>
+  </div>
+</div>
+
+<!-- ── Leadership Snapshot ───────────────────────────────── -->
+<div class="glass-card">
+  <h2 class="section-title">🎯 Leadership Snapshot</h2>
+  <p class="headline-text">{{ summary.get('headline', '') }}</p>
+
+  {% set watchouts = summary.get('watchouts', []) %}
+  {% if watchouts %}
+  <div class="pill-list">
+    <div class="pill-label">⚠️ Watchouts</div>
+    {% for w in watchouts %}
+    <div class="pill pill-warn">{{ w }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% set actions = summary.get('recommended_actions', []) %}
+  {% if actions %}
+  <div class="pill-list" style="margin-top:0.75rem">
+    <div class="pill-label">✅ Recommended Actions</div>
+    {% for a in actions %}
+    <div class="pill pill-action">{{ a }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Charts grid ───────────────────────────────────────── -->
+<div class="chart-grid">
+  {% if charts.sector_revenue %}
+  <div class="glass-card chart-full">
+    <div id="chart-sector-revenue" class="chart-container chart-container-lg" data-fig='{{ charts.sector_revenue }}'></div>
+  </div>
+  {% endif %}
+
+  {% if charts.sector_pipeline %}
+  <div class="glass-card">
+    <div id="chart-sector-pipeline" class="chart-container" data-fig='{{ charts.sector_pipeline }}'></div>
+  </div>
+  {% endif %}
+
+  {% if charts.deal_status %}
+  <div class="glass-card">
+    <div id="chart-deal-status" class="chart-container" data-fig='{{ charts.deal_status }}'></div>
+  </div>
+  {% endif %}
+
+  {% if charts.monthly_trend %}
+  <div class="glass-card chart-full">
+    <div id="chart-monthly-trend" class="chart-container" data-fig='{{ charts.monthly_trend }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Top Customers ─────────────────────────────────────── -->
+{% if top_customers %}
+<div class="glass-card">
+  <h2 class="section-title">👥 Top Customers by Contracted Value</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Work Orders</th>
+          <th>Contracted</th>
+          <th>Collected</th>
+          <th>Collection Rate</th>
+          <th>Receivable</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_customers %}
+        <tr>
+          <td class="text-muted">{{ loop.index }}</td>
+          <td class="text-bold">{{ row.get('customer_code', '—') }}</td>
+          <td>{{ row.get('work_orders', 0) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('contracted_value', 0)) }}</td>
+          <td class="text-money text-green">{{ fmt_money(row.get('collected_value', 0)) }}</td>
+          <td>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-track">
+                <div class="progress-bar" style="width:{{ [row.get('collection_rate', 0) * 100, 100] | min | int }}%"></div>
+              </div>
+              <span>{{ fmt_pct(row.get('collection_rate', 0)) }}</span>
+            </div>
+          </td>
+          <td class="text-money text-warn">{{ fmt_money(row.get('receivable_value', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Recent Work Orders ────────────────────────────────── -->
+{% if recent_wo %}
+<div class="glass-card">
+  <h2 class="section-title">📋 Recent Work Orders</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for col in recent_wo[0].keys() %}
+          <th>{{ col | replace('_', ' ') | title }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent_wo %}
+        <tr>
+          {% for val in row.values() %}
+          <td>{{ val if val is not none else '—' }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

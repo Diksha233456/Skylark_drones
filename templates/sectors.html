@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Sector Analysis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sector Analysis</h1>
+    <p class="page-subtitle">Cross-board sector performance — pipeline + revenue combined</p>
+  </div>
+</div>
+
+<div class="kpi-grid kpi-grid-3">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label">Active Sectors</div>
+    <div class="kpi-value">{{ sectors.get('sector_count', 0) }}</div>
+    <div class="kpi-sub">With data across both boards</div>
+  </div>
+  {% set top_rev = sectors.get('top_revenue_sectors', []) %}
+  {% if top_rev %}
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label">Top Revenue Sector</div>
+    <div class="kpi-value">{{ top_rev[0].get('sector', '—') }}</div>
+    <div class="kpi-sub">{{ fmt_money(top_rev[0].get('contracted_value', 0)) }} contracted</div>
+  </div>
+  {% endif %}
+  {% set top_pipe = sectors.get('top_pipeline_sectors', []) %}
+  {% if top_pipe %}
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-label">Top Pipeline Sector</div>
+    <div class="kpi-value">{{ top_pipe[0].get('sector', '—') }}</div>
+    <div class="kpi-sub">{{ fmt_money(top_pipe[0].get('open_pipeline', 0)) }} open pipeline</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="chart-grid">
+  {% if charts.top_revenue %}
+  <div class="glass-card">
+    <div id="chart-rev" class="chart-container" data-fig='{{ charts.top_revenue }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.top_pipeline %}
+  <div class="glass-card">
+    <div id="chart-pipe" class="chart-container" data-fig='{{ charts.top_pipeline }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.collection_rate %}
+  <div class="glass-card chart-full">
+    <div id="chart-cr" class="chart-container" data-fig='{{ charts.collection_rate }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+{% if sector_rows %}
+<div class="glass-card">
+  <h2 class="section-title">Sector Comparison Table</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sector</th>
+          <th>Deals</th>
+          <th>Won</th>
+          <th>Open Pipeline</th>
+          <th>Work Orders</th>
+          <th>Contracted</th>
+          <th>Collected</th>
+          <th>Collection Rate</th>
+          <th>Completion Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sector_rows %}
+        <tr>
+          <td class="text-bold">{{ row.get('sector', '—') }}</td>
+          <td>{{ row.get('deals', 0) | int }}</td>
+          <td class="text-green">{{ row.get('won_deals', 0) | int }}</td>
+          <td class="text-money">{{ fmt_money(row.get('open_pipeline', 0)) }}</td>
+          <td>{{ row.get('work_orders', 0) | int }}</td>
+          <td class="text-money">{{ fmt_money(row.get('contracted_value', 0)) }}</td>
+          <td class="text-money text-green">{{ fmt_money(row.get('collected_value', 0)) }}</td>
+          <td>{{ fmt_pct(row.get('collection_rate', 0)) }}</td>
+          <td>{{ fmt_pct(row.get('completion_rate', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

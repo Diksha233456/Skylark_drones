@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Pipeline{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Deal Pipeline</h1>
+    <p class="page-subtitle">Funnel health, win rate, and sector breakdown</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label">Open Deals</div>
+    <div class="kpi-value">{{ pipeline.get('open_deals', 0) }}</div>
+    <div class="kpi-sub">{{ pipeline.get('total_deals', 0) }} total deals</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label">Open Pipeline Value</div>
+    <div class="kpi-value">{{ fmt_money(pipeline.get('open_pipeline_value', 0)) }}</div>
+    <div class="kpi-sub">Weighted: {{ fmt_money(pipeline.get('weighted_pipeline_value', 0)) }}</div>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-label">Win Rate</div>
+    <div class="kpi-value">{{ fmt_pct(pipeline.get('win_rate_on_closed_deals', 0)) }}</div>
+    <div class="kpi-sub">{{ pipeline.get('won_deals', 0) }} won · {{ pipeline.get('dead_deals', 0) }} dead</div>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-label">Stale Open Deals</div>
+    <div class="kpi-value">{{ pipeline.get('stale_open_deals', 0) }}</div>
+    <div class="kpi-sub">Past tentative close date</div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  {% if charts.stage %}
+  <div class="glass-card">
+    <div id="chart-stage" class="chart-container" data-fig='{{ charts.stage }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.probability %}
+  <div class="glass-card">
+    <div id="chart-prob" class="chart-container" data-fig='{{ charts.probability }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.sector %}
+  <div class="glass-card">
+    <div id="chart-sector" class="chart-container" data-fig='{{ charts.sector }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.status %}
+  <div class="glass-card">
+    <div id="chart-status" class="chart-container" data-fig='{{ charts.status }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+{% set sector_pipeline = pipeline.get('sector_pipeline', []) %}
+{% if sector_pipeline %}
+<div class="glass-card">
+  <h2 class="section-title">Pipeline by Sector</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead><tr><th>Sector</th><th>Deals</th><th>Open Pipeline</th></tr></thead>
+      <tbody>
+        {% for row in sector_pipeline %}
+        <tr>
+          <td class="text-bold">{{ row.get('sector', '—') }}</td>
+          <td>{{ row.get('count', 0) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('value', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

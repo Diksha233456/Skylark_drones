@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Project Execution</h1>
+    <p class="page-subtitle">Work order status, completion, and attention items</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label">Total Work Orders</div>
+    <div class="kpi-value">{{ projects.get('total_work_orders', 0) }}</div>
+    <div class="kpi-sub">{{ projects.get('active_work_orders', 0) }} active</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label">Completed</div>
+    <div class="kpi-value">{{ projects.get('completed_work_orders', 0) }}</div>
+    <div class="kpi-sub">{{ fmt_pct(projects.get('completion_rate', 0)) }} completion rate</div>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-label">Blocked / Paused</div>
+    <div class="kpi-value">{{ projects.get('blocked_work_orders', 0) }}</div>
+    <div class="kpi-sub">{{ projects.get('not_started_work_orders', 0) }} not started</div>
+  </div>
+  <div class="kpi-card kpi-red">
+    <div class="kpi-label">Requires Attention</div>
+    <div class="kpi-value">{{ delayed.get('projects_requiring_attention', 0) }}</div>
+    <div class="kpi-sub">{{ delayed.get('schedule_delayed_projects', 0) }} overdue</div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  {% if charts.exec_status %}
+  <div class="glass-card">
+    <div id="chart-exec" class="chart-container" data-fig='{{ charts.exec_status }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.sector_completion %}
+  <div class="glass-card">
+    <div id="chart-sc" class="chart-container" data-fig='{{ charts.sector_completion }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.invoice_status %}
+  <div class="glass-card">
+    <div id="chart-inv" class="chart-container" data-fig='{{ charts.invoice_status }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.billing_status %}
+  <div class="glass-card">
+    <div id="chart-bill" class="chart-container" data-fig='{{ charts.billing_status }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+{% if attention_items %}
+<div class="glass-card">
+  <h2 class="section-title">⚠️ Attention Required</h2>
+  <p class="section-sub">Work orders needing immediate review — overdue, unbilled, or blocked.</p>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Deal / Project</th>
+          <th>Customer</th>
+          <th>Sector</th>
+          <th>Execution Status</th>
+          <th>Days Overdue</th>
+          <th>Receivable</th>
+          <th>Unbilled</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in attention_items %}
+        <tr class="{% if row.get('days_overdue', 0) > 30 %}row-warn{% endif %}">
+          <td class="text-bold">{{ row.get('deal_name', '—') }}</td>
+          <td>{{ row.get('customer_code', '—') }}</td>
+          <td>{{ row.get('sector', '—') }}</td>
+          <td>
+            <span class="status-badge status-{{ row.get('execution_status', 'unknown') | lower | replace(' ', '-') }}">
+              {{ row.get('execution_status', '—') }}
+            </span>
+          </td>
+          <td class="{% if row.get('days_overdue', 0) > 0 %}text-warn{% endif %}">
+            {{ row.get('days_overdue', 0) }}
+          </td>
+          <td class="text-money text-warn">{{ fmt_money(row.get('amount_receivable', 0)) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('to_be_billed_in_gst', 0)) }}</td>
+          <td class="text-muted text-sm">{{ row.get('attention_reason', '—') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

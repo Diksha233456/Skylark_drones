@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Revenue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Revenue & Collections</h1>
+    <p class="page-subtitle">Billing, collection, and receivables performance</p>
+  </div>
+</div>
+
+<div class="kpi-grid kpi-grid-5">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label">Contracted</div>
+    <div class="kpi-value">{{ fmt_money(revenue.get('contracted_value', 0)) }}</div>
+    <div class="kpi-sub">{{ revenue.get('work_order_count', 0) }} work orders</div>
+  </div>
+  <div class="kpi-card kpi-indigo">
+    <div class="kpi-label">Billed</div>
+    <div class="kpi-value">{{ fmt_money(revenue.get('billed_value', 0)) }}</div>
+    <div class="kpi-sub">Billing rate: {{ fmt_pct(revenue.get('billing_rate', 0)) }}</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label">Collected</div>
+    <div class="kpi-value">{{ fmt_money(revenue.get('collected_value', 0)) }}</div>
+    <div class="kpi-sub">Collection rate: {{ fmt_pct(revenue.get('collection_rate', 0)) }}</div>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-label">Receivable</div>
+    <div class="kpi-value">{{ fmt_money(revenue.get('receivable_value', 0)) }}</div>
+    <div class="kpi-sub">Outstanding</div>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-label">Expected (Near-term)</div>
+    <div class="kpi-value">{{ fmt_money(expected.get('expected_near_term_total', 0)) }}</div>
+    <div class="kpi-sub">Weighted + unbilled + receivable</div>
+  </div>
+</div>
+
+<div class="chart-grid">
+  {% if charts.collections_sector %}
+  <div class="glass-card">
+    <div id="chart-coll" class="chart-container" data-fig='{{ charts.collections_sector }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.invoice_status %}
+  <div class="glass-card">
+    <div id="chart-inv" class="chart-container" data-fig='{{ charts.invoice_status }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.weighted_pipeline %}
+  <div class="glass-card">
+    <div id="chart-wp" class="chart-container" data-fig='{{ charts.weighted_pipeline }}'></div>
+  </div>
+  {% endif %}
+  {% if charts.contracted_sector %}
+  <div class="glass-card">
+    <div id="chart-cs" class="chart-container" data-fig='{{ charts.contracted_sector }}'></div>
+  </div>
+  {% endif %}
+</div>
+
+{% if sector_table %}
+<div class="glass-card">
+  <h2 class="section-title">Revenue by Sector</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sector</th>
+          <th>Work Orders</th>
+          <th>Contracted</th>
+          <th>Billed</th>
+          <th>Collected</th>
+          <th>Collection Rate</th>
+          <th>Receivable</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sector_table %}
+        <tr>
+          <td class="text-bold">{{ row.get('sector', '—') }}</td>
+          <td>{{ row.get('work_orders', 0) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('contracted_value', 0)) }}</td>
+          <td class="text-money">{{ fmt_money(row.get('billed_value', 0)) }}</td>
+          <td class="text-money text-green">{{ fmt_money(row.get('collected_value', 0)) }}</td>
+          <td>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" style="width:{{ [row.get('collection_rate', 0) * 100, 100] | min | int }}%"></div>
+              <span>{{ fmt_pct(row.get('collection_rate', 0)) }}</span>
+            </div>
+          </td>
+          <td class="text-money text-warn">{{ fmt_money(row.get('receivable_value', 0)) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
