@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: skylark-bi-agent
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: LLM_PROVIDER
+        value: groq
+      - key: MONDAY_API_URL
+        value: https://api.monday.com/v2
+      - key: DEALS_BOARD_ID
+        value: "5030483667"
+      - key: WORKORDER_BOARD_ID
+        value: "5030483557"
+      - key: MONDAY_API_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
